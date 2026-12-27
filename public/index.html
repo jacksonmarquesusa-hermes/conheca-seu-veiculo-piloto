@@ -11,15 +11,17 @@
     .barra-demo button { padding: 7px 12px; border-radius: 999px; background: #2b3036; color: #fff; font-weight: 600; }
     .barra-demo button.ativo { background: #ffb45c; color: #14171a; }
     .palco { max-width: 430px; margin: 16px auto; min-height: 780px; }
-    .painel-wrap { max-width: 1120px; margin: 16px auto; padding: 0 16px 32px; display: none; }
-    .slides-wrap { max-width: 960px; margin: 16px auto; padding: 0 16px 32px; display: none; }
+    .painel-wrap, .slides-wrap { max-width: 1120px; margin: 16px auto; padding: 0 16px 32px; display: none; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .kpi-num { font-size: 34px; font-weight: 600; line-height: 1.1; }
-    .chat-lista { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; margin-top: 10px; }
+    .kpi-num { font-size: 34px; font-weight: 600; line-height: 1.1; margin-top: 4px; }
+    .chat-lista { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; margin-top: 12px; }
     .campo { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linha); background: var(--superficie); font: inherit; color: var(--texto); }
     .chip-sos { padding: 9px 12px; border-radius: 999px; background: var(--vermelho-claro); color: var(--vermelho); font-weight: 600; font-size: 13px; }
-    .chip-sos:disabled { opacity: .45; }
-    .hidden { display: none; }
+    .chip-sos:disabled { opacity: .45; cursor: not-allowed; }
+    .slide-card { display: flex; flex-direction: column; gap: 14px; }
+    .slide-pill { display: inline-flex; align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: var(--ambar-claro); color: var(--ambar-texto); font-size: 13px; font-weight: 600; }
+    .slide-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .log-box { background: var(--fundo); border-radius: 14px; padding: 12px; font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
   </style>
 </head>
 <body>
@@ -47,9 +49,12 @@
 
   <!-- PAINEL DA LOJA -->
   <section id="viewLoja" class="painel-wrap">
-    <div class="cartao" style="margin-bottom:14px;">
-      <h1 class="titulo">O que precisa de você hoje</h1>
-      <p class="suave pequeno">Piloto 1-1-1-1 · Dados ilustrativos para demonstração ao diretor</p>
+    <div class="cartao" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;">
+      <div>
+        <h1 class="titulo">O que precisa de você hoje</h1>
+        <p class="suave pequeno">Piloto 1-1-1-1 · Dados sincronizados com o App da Marina</p>
+      </div>
+      <button class="botao menor secundario" onclick="resetarPiloto()">Resetar demo</button>
     </div>
     <div class="grid-2" style="margin-bottom:14px;">
       <div class="cartao"><div class="suave pequeno">Cliente piloto</div><div class="kpi-num">1 / 1</div><div class="suave pequeno">Marina · SUV 1.0 Turbo</div></div>
@@ -57,47 +62,153 @@
       <div class="cartao"><div class="suave pequeno">Agendamento</div><div class="kpi-num" id="kpiAgenda">Pendente</div><div class="suave pequeno" id="kpiAgendaDet">1ª revisão · 10.000 km</div></div>
       <div class="cartao"><div class="suave pequeno">NPS / Opinião</div><div class="kpi-num" id="kpiNps">—</div><div class="suave pequeno" id="kpiNpsObs">Sem resposta ainda</div></div>
     </div>
-    <div class="cartao lista">
-      <h2 class="subtitulo">Ações rápidas da loja</h2>
-      <div class="linha">
-        <div class="texto-linha"><strong>Confirmar 1ª revisão da Marina</strong><br><span class="suave pequeno">Terça, 9h00 · Oficina Piloto</span></div>
-        <button class="botao menor" onclick="confirmarRevisaoLoja()">Confirmar</button>
+    <div class="grid-2">
+      <div class="cartao lista">
+        <h2 class="subtitulo">Ações rápidas da loja</h2>
+        <div class="linha">
+          <div class="texto-linha"><strong>Confirmar 1ª revisão da Marina</strong><br><span class="suave pequeno">Terça, 9h00 · Oficina Piloto</span></div>
+          <button class="botao menor" onclick="confirmarRevisaoLoja()">Confirmar</button>
+        </div>
+        <div class="divisoria"></div>
+        <div class="linha">
+          <div class="texto-linha"><strong>Status LGPD</strong><br><span class="suave pequeno" id="lojaLgpdStatus">Aguardando aceite</span></div>
+        </div>
+      </div>
+      <div class="cartao lista">
+        <h2 class="subtitulo">Histórico de SOS & Eventos</h2>
+        <div class="log-box" id="lojaSosLog"><div>Nenhum acionamento registrado.</div></div>
       </div>
     </div>
   </section>
 
-  <!-- APRESENTAÇÃO (ROTEIRO DE SLIDES) -->
+  <!-- APRESENTAÇÃO COMPLETA (SLIDES INTERATIVOS) -->
   <section id="viewSlides" class="slides-wrap">
-    <div class="cartao lista">
-      <h1 class="titulo">Roteiro de apresentação — Diretor & Secretária</h1>
-      <div><strong>1. Onboarding via QR Code & LGPD:</strong> Tudo começa desligado; o cliente ativa só o que quer.</div>
-      <div class="divisoria"></div>
-      <div><strong>2. Tela inicial orientada ao que vence:</strong> Contagem da 1ª revisão, atalho de luz do painel e SOS fixo.</div>
-      <div class="divisoria"></div>
-      <div><strong>3. Professor de Bolso (foto + dúvida):</strong> Comprime a foto no celular, tem timeout e explica sem jargão.</div>
-      <div class="divisoria"></div>
-      <div><strong>4. SOS 24h controlado (1 por serviço):</strong> Guincho, Chaveiro, Pane Seca, Pneu e Bateria com protocolo.</div>
-      <div class="divisoria"></div>
-      <div><strong>5. Retenção e Painel da Loja:</strong> Revisões, IPVA, seguro, NPS e confirmação em 1 clique.</div>
+    <div class="cartao slide-card" id="slideConteudo"></div>
+    <div class="slide-nav">
+      <button class="botao menor secundario" onclick="mudarSlide(-1)">← Anterior</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="slideDots"></div>
+      <button class="botao menor" onclick="mudarSlide(1)">Próximo →</button>
     </div>
   </section>
 
   <script src="icones.js"></script>
   <script>
-    const PILOTO = {
+    const STORAGE_KEY = "csv_piloto_1111_v1";
+    const PADRAO = {
       concessionaria: "Concessionária Piloto",
       cliente: "Marina",
       veiculo: "SUV Exemplo 1.0 Turbo · 2026 · Placa ABC1D23 · 8.600 km",
       lgpd: { avisos: false, opiniao: false, ofertas: false, aceito: false },
       revisaoConfirmada: false,
+      revisaoSlot: "Terça, 9h00",
       sosRestante: { Guincho: 1, Chaveiro: 1, "Pane Seca": 1, "Troca de Pneu": 1, Bateria: 1 },
       sosLog: [],
       nps: null,
-      chat: [{ quem: "bot", texto: "Oi, Marina! Mande uma foto do painel, pneu ou faça qualquer pergunta sobre o carro ou outros assuntos." }]
+      chat: [{ quem: "bot", texto: "Oi, Marina! Envie uma foto do painel, pneu ou clique em uma dúvida rápida abaixo." }]
     };
 
+    const SLIDES = [
+      {
+        badge: "Slide 1 de 6 · Tese do Piloto",
+        titulo: "Conheça Seu Veículo — Piloto 1-1-1-1",
+        resumo: "Transformar o pós-venda da concessionária em retenção real, sem jargão de mecânico e com escopo controlado: 1 carro, 1 loja, 1 cliente e SOS limitado.",
+        itens: [
+          "Foco em retenção de revisões (1ª a 3ª) e previsibilidade de oficina.",
+          "Linguagem simples para o motorista leigo ('Professor de Bolso').",
+          "Zero risco de sobrecarga operacional na fase de validação com a diretoria."
+        ],
+        acaoTexto: "Abrir App Cliente",
+        acao: () => { setModo("app"); irTela("inicio"); }
+      },
+      {
+        badge: "Slide 2 de 6 · Onboarding & LGPD",
+        titulo: "QR Code no carro + privacidade por escolha",
+        resumo: "O cliente entra sem fricção e decide exatamente quais comunicações autoriza — alinhado à LGPD desde o primeiro minuto.",
+        itens: [
+          "Permissões granulares: avisos de revisão, pesquisa de opinião e ofertas.",
+          "Sincronização instantânea com o Painel da Loja para auditoria.",
+          "Base pronta para escalar para múltiplos clientes sem refazer o fluxo."
+        ],
+        acaoTexto: "Testar LGPD & NPS",
+        acao: () => { setModo("app"); irTela("carro"); }
+      },
+      {
+        badge: "Slide 3 de 6 · Professor de Bolso (IA)",
+        titulo: "Foto + dúvida com resposta rápida e fallback seguro",
+        resumo: "Compressão de imagem no navegador, limite de 12s no servidor e contingência automática para nunca travar na reunião.",
+        itens: [
+          "Reduz peso da foto antes do envio para acelerar o retorno.",
+          "AbortController permite cancelar na hora e evitar tela congelada.",
+          "Semáforo visual: luz vermelha orienta parada segura e SOS 24h."
+        ],
+        acaoTexto: "Testar IA ao vivo",
+        acao: () => { setModo("app"); irTela("perguntar"); }
+      },
+      {
+        badge: "Slide 4 de 6 · SOS 24h Controlado",
+        titulo: "5 coberturas com teto de 1 acionamento no piloto",
+        resumo: "Guincho, Chaveiro, Pane Seca, Troca de Pneu e Bateria com geração de protocolo e baixa automática no painel.",
+        itens: [
+          "Evita uso indevido durante o teste controlado.",
+          "Registra hora e código do protocolo para conferência da loja.",
+          "Botão SOS acessível de qualquer tela do aplicativo."
+        ],
+        acaoTexto: "Simular SOS 24h",
+        acao: () => { setModo("app"); irTela("sos"); }
+      },
+      {
+        badge: "Slide 5 de 6 · Retenção & Painel da Loja",
+        titulo: "A secretária confirma em 1 clique",
+        resumo: "O painel resume o que exige ação hoje: agendamentos pendentes, saldo de SOS, LGPD e termômetro de NPS.",
+        itens: [
+          "1ª revisão (10.000 km), 2ª (20.000 km) e 3ª (30.000 km) no radar.",
+          "Confirmação na loja reflete imediatamente no celular do cliente.",
+          "Botão de reset permite repetir a demonstração quantas vezes quiser."
+        ],
+        acaoTexto: "Ver Painel da Loja",
+        acao: () => setModo("loja")
+      },
+      {
+        badge: "Slide 6 de 6 · Próximo Passo Comercial",
+        titulo: "Critérios para aprovar a expansão (10 → 50 carros)",
+        resumo: "Validar taxa de agendamento, tempo de resposta da IA, uso real do SOS e NPS pós-atendimento antes de escalar.",
+        itens: [
+          "Meta: reduzir no-show e capturar revisões fora da rede.",
+          "Governança: chave Gemini em variável de ambiente na Vercel.",
+          "Pronto para apresentar ao diretor, gerente de pós-venda e recepção."
+        ],
+        acaoTexto: "Voltar ao Início do App",
+        acao: () => { setModo("app"); irTela("inicio"); }
+      }
+    ];
+
+    function carregarEstado() {
+      try {
+        const bruto = localStorage.getItem(STORAGE_KEY);
+        if (!bruto) return structuredClone(PADRAO);
+        const parsed = JSON.parse(bruto);
+        return { ...structuredClone(PADRAO), ...parsed, lgpd: { ...PADRAO.lgpd, ...(parsed.lgpd || {}) }, sosRestante: { ...PADRAO.sosRestante, ...(parsed.sosRestante || {}) } };
+      } catch {
+        return structuredClone(PADRAO);
+      }
+    }
+
+    let PILOTO = carregarEstado();
     let telaAtual = "inicio";
+    let slideAtual = 0;
     let abortController = null;
+    let enviandoIa = false;
+
+    function salvarEstado() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(PILOTO)); } catch {}
+    }
+
+    function resetarPiloto() {
+      PILOTO = structuredClone(PADRAO);
+      salvarEstado();
+      renderApp();
+      atualizarLoja();
+    }
 
     function hidratarIcones() {
       if (!window.ICONES) return;
@@ -120,6 +231,7 @@
       document.getElementById("viewLoja").style.display = modo === "loja" ? "block" : "none";
       document.getElementById("viewSlides").style.display = modo === "slides" ? "block" : "none";
       atualizarLoja();
+      renderSlides();
     }
 
     function irTela(tela) {
@@ -131,9 +243,13 @@
       renderApp();
     }
 
+    function escaparHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
     function renderApp() {
       const box = document.getElementById("appConteudo");
-      const topoSos = `<div class="topo"><h1 class="titulo">Bom dia, ${PILOTO.cliente}</h1><button class="sos" onclick="irTela('sos')"><i data-icone="sos"></i>SOS</button></div>`;
+      const topoSos = `<div class="topo"><h1 class="titulo">Bom dia, ${escaparHtml(PILOTO.cliente)}</h1><button class="sos" onclick="irTela('sos')"><i data-icone="sos"></i>SOS</button></div>`;
 
       if (telaAtual === "inicio") {
         box.innerHTML = `
@@ -163,22 +279,28 @@
             <span class="etiqueta ${PILOTO.revisaoConfirmada ? "verde" : "ambar"}">${PILOTO.revisaoConfirmada ? "Confirmada pela loja" : "Aguardando confirmação"}</span>
             <h2 class="subtitulo">1ª a 3ª revisão</h2>
             <div class="suave pequeno">1ª: 10.000 km · 2ª: 20.000 km · 3ª: 30.000 km</div>
+            <div class="divisoria"></div>
+            <div class="linha"><span class="texto-linha"><strong class="forte">Horário solicitado</strong><br><span class="suave pequeno">${escaparHtml(PILOTO.revisaoSlot)} · Oficina Piloto</span></span></div>
             <button class="botao" onclick="pedirRevisao()">${PILOTO.revisaoConfirmada ? "Revisão confirmada" : "Pedir horário (Terça, 9h00)"}</button>
           </div>
         `;
       } else if (telaAtual === "perguntar") {
+        const atalhos = ["Luz do óleo acesa", "Posso rodar com pneu baixo?", "O que leva na 1ª revisão?"];
         box.innerHTML = `
           ${topoSos}
           <div class="cartao">
             <h2 class="subtitulo">Professor de Bolso (Foto + Dúvidas)</h2>
-            <input type="file" id="fotoPiloto" accept="image/*" class="campo" style="margin-top:8px" />
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+              ${atalhos.map(a => `<button class="sugestao" onclick="usarAtalho('${a}')">${a}</button>`).join("")}
+            </div>
+            <input type="file" id="fotoPiloto" accept="image/*" class="campo" style="margin-top:10px" />
             <input type="text" id="perguntaPiloto" class="campo" style="margin-top:8px" placeholder="Ex.: O que significa essa luz? Ou dúvida geral..." />
             <div style="display:flex;gap:8px;margin-top:8px;">
-              <button class="botao menor" id="btnEnviarIa" onclick="enviarIa()">Enviar</button>
+              <button class="botao menor" id="btnEnviarIa" ${enviandoIa ? "disabled" : ""} onclick="enviarIa()">${enviandoIa ? "Enviando..." : "Enviar"}</button>
               <button class="botao menor secundario" onclick="cancelarIa()">Cancelar</button>
             </div>
             <div class="chat-lista" id="chatLista">
-              ${PILOTO.chat.map(m => `<div class="balao ${m.quem === "user" ? "pessoa" : "assistente"}">${m.texto}</div>`).join("")}
+              ${PILOTO.chat.map(m => `<div class="balao ${m.quem === "user" ? "pessoa" : "assistente"}">${escaparHtml(m.texto)}</div>`).join("")}
             </div>
           </div>
         `;
@@ -187,10 +309,11 @@
           ${topoSos}
           <div class="cartao lista">
             <h2 class="subtitulo">Meu carro & LGPD</h2>
-            <div class="suave pequeno">${PILOTO.veiculo}</div>
+            <div class="suave pequeno">${escaparHtml(PILOTO.veiculo)}</div>
             <div class="divisoria"></div>
-            <label class="linha"><span class="texto-linha"><strong class="forte">Avisos do carro</strong></span><input type="checkbox" class="chave" ${PILOTO.lgpd.avisos ? "checked" : ""} onchange="PILOTO.lgpd.avisos=this.checked;PILOTO.lgpd.aceito=true;"></label>
-            <label class="linha"><span class="texto-linha"><strong class="forte">Dar minha opinião</strong></span><input type="checkbox" class="chave" ${PILOTO.lgpd.opiniao ? "checked" : ""} onchange="PILOTO.lgpd.opiniao=this.checked;PILOTO.lgpd.aceito=true;"></label>
+            <label class="linha"><span class="texto-linha"><strong class="forte">Avisos do carro</strong><br><span class="suave pequeno">Revisões, IPVA e alertas</span></span><input type="checkbox" class="chave" ${PILOTO.lgpd.avisos ? "checked" : ""} onchange="atualizarLgpd('avisos', this.checked)"></label>
+            <label class="linha"><span class="texto-linha"><strong class="forte">Dar minha opinião</strong><br><span class="suave pequeno">Pesquisa rápida pós-serviço</span></span><input type="checkbox" class="chave" ${PILOTO.lgpd.opiniao ? "checked" : ""} onchange="atualizarLgpd('opiniao', this.checked)"></label>
+            <label class="linha"><span class="texto-linha"><strong class="forte">Ofertas da loja</strong><br><span class="suave pequeno">Condições exclusivas do piloto</span></span><input type="checkbox" class="chave" ${PILOTO.lgpd.ofertas ? "checked" : ""} onchange="atualizarLgpd('ofertas', this.checked)"></label>
           </div>
           <div class="cartao lista">
             <h2 class="subtitulo">Pesquisa de satisfação (NPS)</h2>
@@ -212,29 +335,45 @@
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               ${itens.map(k => `<button class="chip-sos" ${PILOTO.sosRestante[k] <= 0 ? "disabled" : ""} onclick="acionarSos('${k}')">${k} (${PILOTO.sosRestante[k]}/1)</button>`).join("")}
             </div>
-            <div class="suave pequeno" id="sosStatus">${PILOTO.sosLog.slice(-1)[0] || "Nenhum acionamento no piloto."}</div>
+            <div class="suave pequeno" id="sosStatus">${escaparHtml(PILOTO.sosLog.slice(-1)[0] || "Nenhum acionamento no piloto.")}</div>
           </div>
         `;
       }
       hidratarIcones();
     }
 
+    function usarAtalho(texto) {
+      const inp = document.getElementById("perguntaPiloto");
+      if (inp) { inp.value = texto; inp.focus(); }
+    }
+
+    function atualizarLgpd(campo, valor) {
+      PILOTO.lgpd[campo] = valor;
+      PILOTO.lgpd.aceito = true;
+      salvarEstado();
+      atualizarLoja();
+    }
+
     function pedirRevisao() {
       PILOTO.revisaoConfirmada = true;
+      salvarEstado();
       renderApp();
       atualizarLoja();
     }
 
     function confirmarRevisaoLoja() {
       PILOTO.revisaoConfirmada = true;
+      salvarEstado();
       atualizarLoja();
     }
 
     function acionarSos(tipo) {
       if (PILOTO.sosRestante[tipo] <= 0) return;
       PILOTO.sosRestante[tipo] = 0;
+      const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       const proto = "SOS-" + Math.floor(1000 + Math.random() * 9000);
-      PILOTO.sosLog.push(`${tipo} acionado · Protocolo ${proto}`);
+      PILOTO.sosLog.push(`${hora} · ${tipo} acionado · Protocolo ${proto}`);
+      salvarEstado();
       renderApp();
       atualizarLoja();
     }
@@ -243,38 +382,40 @@
       const nota = document.getElementById("npsValor").value;
       const obs = document.getElementById("npsTexto").value.trim() || "Sem comentário";
       PILOTO.nps = { nota, obs };
+      salvarEstado();
       atualizarLoja();
       alert("Avaliação registrada no piloto.");
     }
 
-    async function comprimirImagem(file, maxDim = 1024) {
+    async function comprimirImagem(file, maxDim = 900) {
       const bmp = await createImageBitmap(file);
       const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(bmp.width * scale);
       canvas.height = Math.round(bmp.height * scale);
       canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.72);
+      return canvas.toDataURL("image/jpeg", 0.68);
     }
 
     function cancelarIa() {
       if (abortController) abortController.abort();
+      enviandoIa = false;
+      renderApp();
     }
 
     async function enviarIa() {
-      const pergunta = document.getElementById("perguntaPiloto").value.trim();
-      const arquivo = document.getElementById("fotoPiloto").files[0];
+      if (enviandoIa) return;
+      const pergunta = (document.getElementById("perguntaPiloto")?.value || "").trim();
+      const arquivo = document.getElementById("fotoPiloto")?.files?.[0];
       if (!pergunta && !arquivo) return;
 
+      enviandoIa = true;
       PILOTO.chat.push({ quem: "user", texto: pergunta || "[Foto enviada para análise]" });
       PILOTO.chat.push({ quem: "bot", texto: "Analisando..." });
       renderApp();
 
-      const btn = document.getElementById("btnEnviarIa");
-      if (btn) btn.disabled = true;
-
       abortController = new AbortController();
-      const timer = setTimeout(() => abortController.abort(), 22000);
+      const timer = setTimeout(() => abortController.abort(), 14000);
 
       try {
         const fotoBase64 = arquivo ? await comprimirImagem(arquivo) : null;
@@ -282,15 +423,17 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: abortController.signal,
-          body: JSON.stringify({ contexto: PILOTO, pergunta, fotoBase64 })
+          body: JSON.stringify({ contexto: PILOTO, pergunta, fotoBase64, modo: "professor-de-bolso" })
         });
         const data = await r.json();
-        PILOTO.chat[PILOTO.chat.length - 1].texto = data.resposta || "Sem resposta.";
-      } catch (e) {
+        PILOTO.chat[PILOTO.chat.length - 1].texto = data.resposta || "Sem resposta no momento.";
+      } catch {
         PILOTO.chat[PILOTO.chat.length - 1].texto =
-          "Não deu para concluir agora (timeout ou sem API). Tente novamente ou avance para o próximo teste.";
+          "Resposta rápida (contingência): se for luz vermelha, pare em local seguro e acione o SOS 24h. Tente novamente em instantes.";
       } finally {
         clearTimeout(timer);
+        enviandoIa = false;
+        salvarEstado();
         renderApp();
       }
     }
@@ -301,10 +444,43 @@
       document.getElementById("kpiAgenda").textContent = PILOTO.revisaoConfirmada ? "Confirmada" : "Pendente";
       document.getElementById("kpiNps").textContent = PILOTO.nps ? `${PILOTO.nps.nota}/10` : "—";
       document.getElementById("kpiNpsObs").textContent = PILOTO.nps ? PILOTO.nps.obs : "Sem resposta ainda";
+
+      const ativos = ["avisos", "opiniao", "ofertas"].filter(k => PILOTO.lgpd[k]);
+      document.getElementById("lojaLgpdStatus").textContent = ativos.length ? `Ativo: ${ativos.join(", ")}` : "Aguardando aceite";
+
+      const logEl = document.getElementById("lojaSosLog");
+      logEl.innerHTML = PILOTO.sosLog.length
+        ? PILOTO.sosLog.slice().reverse().map(item => `<div>${escaparHtml(item)}</div>`).join("")
+        : "<div>Nenhum acionamento registrado.</div>";
+    }
+
+    function mudarSlide(delta) {
+      slideAtual = (slideAtual + delta + SLIDES.length) % SLIDES.length;
+      renderSlides();
+    }
+
+    function renderSlides() {
+      const s = SLIDES[slideAtual];
+      document.getElementById("slideConteudo").innerHTML = `
+        <span class="slide-pill">${escaparHtml(s.badge)}</span>
+        <h1 class="titulo">${escaparHtml(s.titulo)}</h1>
+        <p class="suave">${escaparHtml(s.resumo)}</p>
+        <div class="divisoria"></div>
+        <div class="lista" style="gap:10px;">
+          ${s.itens.map(i => `<div class="linha"><span class="passo feito">✓</span><span class="texto-linha">${escaparHtml(i)}</span></div>`).join("")}
+        </div>
+        <div style="margin-top:6px;">
+          <button class="botao menor" onclick="SLIDES[${slideAtual}].acao()">${escaparHtml(s.acaoTexto)}</button>
+        </div>
+      `;
+      document.getElementById("slideDots").innerHTML = SLIDES.map((item, idx) =>
+        `<button class="botao menor ${idx === slideAtual ? "" : "secundario"}" style="padding:0 12px;" onclick="slideAtual=${idx};renderSlides();">${idx + 1}</button>`
+      ).join("");
     }
 
     renderApp();
     atualizarLoja();
+    renderSlides();
   </script>
 </body>
 </html>
