@@ -190,4 +190,121 @@
             <div class="suave pequeno">${PILOTO.veiculo}</div>
             <div class="divisoria"></div>
             <label class="linha"><span class="texto-linha"><strong class="forte">Avisos do carro</strong></span><input type="checkbox" class="chave" ${PILOTO.lgpd.avisos ? "checked" : ""} onchange="PILOTO.lgpd.avisos=this.checked;PILOTO.lgpd.aceito=true;"></label>
-            <label class="linha"><span class="texto-linha"><strong class="forte">Dar minha opinião</strong></span><input type="checkbox" class="chave" ${PILOTO.lgpd.opiniao ? "checked" : ""} onchange="PILOTO.lgpd.opiniao=this.checked;PILOTO
+            <label class="linha"><span class="texto-linha"><strong class="forte">Dar minha opinião</strong></span><input type="checkbox" class="chave" ${PILOTO.lgpd.opiniao ? "checked" : ""} onchange="PILOTO.lgpd.opiniao=this.checked;PILOTO.lgpd.aceito=true;"></label>
+          </div>
+          <div class="cartao lista">
+            <h2 class="subtitulo">Pesquisa de satisfação (NPS)</h2>
+            <select id="npsValor" class="campo">
+              <option value="10">10 · Excelente</option>
+              <option value="9">9 · Muito bom</option>
+              <option value="7">7 · Regular</option>
+              <option value="4">4 · Ruim</option>
+            </select>
+            <input id="npsTexto" class="campo" placeholder="Comentário rápido..." />
+            <button class="botao" onclick="salvarNps()">Enviar avaliação</button>
+          </div>
+        `;
+      } else if (telaAtual === "sos") {
+        const itens = Object.keys(PILOTO.sosRestante);
+        box.innerHTML = `
+          <div class="topo"><button class="voltar" onclick="irTela('inicio')"><i data-icone="volta"></i></button><h1 class="titulo-volta">SOS 24h (1 por tipo)</h1></div>
+          <div class="cartao lista">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${itens.map(k => `<button class="chip-sos" ${PILOTO.sosRestante[k] <= 0 ? "disabled" : ""} onclick="acionarSos('${k}')">${k} (${PILOTO.sosRestante[k]}/1)</button>`).join("")}
+            </div>
+            <div class="suave pequeno" id="sosStatus">${PILOTO.sosLog.slice(-1)[0] || "Nenhum acionamento no piloto."}</div>
+          </div>
+        `;
+      }
+      hidratarIcones();
+    }
+
+    function pedirRevisao() {
+      PILOTO.revisaoConfirmada = true;
+      renderApp();
+      atualizarLoja();
+    }
+
+    function confirmarRevisaoLoja() {
+      PILOTO.revisaoConfirmada = true;
+      atualizarLoja();
+    }
+
+    function acionarSos(tipo) {
+      if (PILOTO.sosRestante[tipo] <= 0) return;
+      PILOTO.sosRestante[tipo] = 0;
+      const proto = "SOS-" + Math.floor(1000 + Math.random() * 9000);
+      PILOTO.sosLog.push(`${tipo} acionado · Protocolo ${proto}`);
+      renderApp();
+      atualizarLoja();
+    }
+
+    function salvarNps() {
+      const nota = document.getElementById("npsValor").value;
+      const obs = document.getElementById("npsTexto").value.trim() || "Sem comentário";
+      PILOTO.nps = { nota, obs };
+      atualizarLoja();
+      alert("Avaliação registrada no piloto.");
+    }
+
+    async function comprimirImagem(file, maxDim = 1024) {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.72);
+    }
+
+    function cancelarIa() {
+      if (abortController) abortController.abort();
+    }
+
+    async function enviarIa() {
+      const pergunta = document.getElementById("perguntaPiloto").value.trim();
+      const arquivo = document.getElementById("fotoPiloto").files[0];
+      if (!pergunta && !arquivo) return;
+
+      PILOTO.chat.push({ quem: "user", texto: pergunta || "[Foto enviada para análise]" });
+      PILOTO.chat.push({ quem: "bot", texto: "Analisando..." });
+      renderApp();
+
+      const btn = document.getElementById("btnEnviarIa");
+      if (btn) btn.disabled = true;
+
+      abortController = new AbortController();
+      const timer = setTimeout(() => abortController.abort(), 22000);
+
+      try {
+        const fotoBase64 = arquivo ? await comprimirImagem(arquivo) : null;
+        const r = await fetch("/api/piloto-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: abortController.signal,
+          body: JSON.stringify({ contexto: PILOTO, pergunta, fotoBase64 })
+        });
+        const data = await r.json();
+        PILOTO.chat[PILOTO.chat.length - 1].texto = data.resposta || "Sem resposta.";
+      } catch (e) {
+        PILOTO.chat[PILOTO.chat.length - 1].texto =
+          "Não deu para concluir agora (timeout ou sem API). Tente novamente ou avance para o próximo teste.";
+      } finally {
+        clearTimeout(timer);
+        renderApp();
+      }
+    }
+
+    function atualizarLoja() {
+      const rest = Object.values(PILOTO.sosRestante).reduce((a, b) => a + b, 0);
+      document.getElementById("kpiSos").textContent = `${rest} / 5`;
+      document.getElementById("kpiAgenda").textContent = PILOTO.revisaoConfirmada ? "Confirmada" : "Pendente";
+      document.getElementById("kpiNps").textContent = PILOTO.nps ? `${PILOTO.nps.nota}/10` : "—";
+      document.getElementById("kpiNpsObs").textContent = PILOTO.nps ? PILOTO.nps.obs : "Sem resposta ainda";
+    }
+
+    renderApp();
+    atualizarLoja();
+  </script>
+</body>
+</html>
