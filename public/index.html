@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Conheça Seu Veículo — Piloto 1-1-1-1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilo.css" />
+  <style>
+    .barra-demo { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 16px; background: #14171a; color: #fff; font-size: 13px; }
+    .barra-demo button { padding: 7px 12px; border-radius: 999px; background: #2b3036; color: #fff; font-weight: 600; }
+    .barra-demo button.ativo { background: #ffb45c; color: #14171a; }
+    .palco { max-width: 430px; margin: 16px auto; min-height: 780px; }
+    .painel-wrap { max-width: 1120px; margin: 16px auto; padding: 0 16px 32px; display: none; }
+    .slides-wrap { max-width: 960px; margin: 16px auto; padding: 0 16px 32px; display: none; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .kpi-num { font-size: 34px; font-weight: 600; line-height: 1.1; }
+    .chat-lista { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; margin-top: 10px; }
+    .campo { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--linha); background: var(--superficie); font: inherit; color: var(--texto); }
+    .chip-sos { padding: 9px 12px; border-radius: 999px; background: var(--vermelho-claro); color: var(--vermelho); font-weight: 600; font-size: 13px; }
+    .chip-sos:disabled { opacity: .45; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="barra-demo">
+    <div><strong>Piloto 1-1-1-1</strong> · Concessionária Piloto · Marina</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button id="tabApp" class="ativo" onclick="setModo('app')">App Cliente</button>
+      <button id="tabLoja" onclick="setModo('loja')">Painel da Loja</button>
+      <button id="tabSlides" onclick="setModo('slides')">Apresentação</button>
+    </div>
+  </div>
+
+  <!-- APP DO CLIENTE -->
+  <main id="viewApp" class="palco">
+    <div class="tela">
+      <div class="conteudo" id="appConteudo"></div>
+      <nav class="menu">
+        <button id="navInicio" aria-current="page" onclick="irTela('inicio')"><i data-icone="casa"></i>Início</button>
+        <button id="navRevisoes" onclick="irTela('revisoes')"><i data-icone="chave"></i>Revisões</button>
+        <button id="navPerguntar" onclick="irTela('perguntar')"><i data-icone="chat"></i>Perguntar</button>
+        <button id="navCarro" onclick="irTela('carro')"><i data-icone="carro"></i>Meu carro</button>
+      </nav>
+    </div>
+  </main>
+
+  <!-- PAINEL DA LOJA -->
+  <section id="viewLoja" class="painel-wrap">
+    <div class="cartao" style="margin-bottom:14px;">
+      <h1 class="titulo">O que precisa de você hoje</h1>
+      <p class="suave pequeno">Piloto 1-1-1-1 · Dados ilustrativos para demonstração ao diretor</p>
+    </div>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div class="cartao"><div class="suave pequeno">Cliente piloto</div><div class="kpi-num">1 / 1</div><div class="suave pequeno">Marina · SUV 1.0 Turbo</div></div>
+      <div class="cartao"><div class="suave pequeno">SOS 24h restantes</div><div class="kpi-num" id="kpiSos">5 / 5</div><div class="suave pequeno">1 unidade por tipo no piloto</div></div>
+      <div class="cartao"><div class="suave pequeno">Agendamento</div><div class="kpi-num" id="kpiAgenda">Pendente</div><div class="suave pequeno" id="kpiAgendaDet">1ª revisão · 10.000 km</div></div>
+      <div class="cartao"><div class="suave pequeno">NPS / Opinião</div><div class="kpi-num" id="kpiNps">—</div><div class="suave pequeno" id="kpiNpsObs">Sem resposta ainda</div></div>
+    </div>
+    <div class="cartao lista">
+      <h2 class="subtitulo">Ações rápidas da loja</h2>
+      <div class="linha">
+        <div class="texto-linha"><strong>Confirmar 1ª revisão da Marina</strong><br><span class="suave pequeno">Terça, 9h00 · Oficina Piloto</span></div>
+        <button class="botao menor" onclick="confirmarRevisaoLoja()">Confirmar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APRESENTAÇÃO (ROTEIRO DE SLIDES) -->
+  <section id="viewSlides" class="slides-wrap">
+    <div class="cartao lista">
+      <h1 class="titulo">Roteiro de apresentação — Diretor & Secretária</h1>
+      <div><strong>1. Onboarding via QR Code & LGPD:</strong> Tudo começa desligado; o cliente ativa só o que quer.</div>
+      <div class="divisoria"></div>
+      <div><strong>2. Tela inicial orientada ao que vence:</strong> Contagem da 1ª revisão, atalho de luz do painel e SOS fixo.</div>
+      <div class="divisoria"></div>
+      <div><strong>3. Professor de Bolso (foto + dúvida):</strong> Comprime a foto no celular, tem timeout e explica sem jargão.</div>
+      <div class="divisoria"></div>
+      <div><strong>4. SOS 24h controlado (1 por serviço):</strong> Guincho, Chaveiro, Pane Seca, Pneu e Bateria com protocolo.</div>
+      <div class="divisoria"></div>
+      <div><strong>5. Retenção e Painel da Loja:</strong> Revisões, IPVA, seguro, NPS e confirmação em 1 clique.</div>
+    </div>
+  </section>
+
+  <script src="icones.js"></script>
+  <script>
+    const PILOTO = {
+      concessionaria: "Concessionária Piloto",
+      cliente: "Marina",
+      veiculo: "SUV Exemplo 1.0 Turbo · 2026 · Placa ABC1D23 · 8.600 km",
+      lgpd: { avisos: false, opiniao: false, ofertas: false, aceito: false },
+      revisaoConfirmada: false,
+      sosRestante: { Guincho: 1, Chaveiro: 1, "Pane Seca": 1, "Troca de Pneu": 1, Bateria: 1 },
+      sosLog: [],
+      nps: null,
+      chat: [{ quem: "bot", texto: "Oi, Marina! Mande uma foto do painel, pneu ou faça qualquer pergunta sobre o carro ou outros assuntos." }]
+    };
+
+    let telaAtual = "inicio";
+    let abortController = null;
+
+    function hidratarIcones() {
+      if (!window.ICONES) return;
+      document.querySelectorAll("[data-icone]").forEach(el => {
+        const nome = el.dataset.icone;
+        if (!window.ICONES[nome]) return;
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", `icone ${el.className || ""}`.trim());
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.innerHTML = `<path d="${window.ICONES[nome]}"/>`;
+        el.replaceWith(svg);
+      });
+    }
+
+    function setModo(modo) {
+      ["app", "loja", "slides"].forEach(m => {
+        document.getElementById("tab" + m[0].toUpperCase() + m.slice(1)).classList.toggle("ativo", m === modo);
+      });
+      document.getElementById("viewApp").style.display = modo === "app" ? "block" : "none";
+      document.getElementById("viewLoja").style.display = modo === "loja" ? "block" : "none";
+      document.getElementById("viewSlides").style.display = modo === "slides" ? "block" : "none";
+      atualizarLoja();
+    }
+
+    function irTela(tela) {
+      telaAtual = tela;
+      ["inicio", "revisoes", "perguntar", "carro"].forEach(id => {
+        const btn = document.getElementById("nav" + id[0].toUpperCase() + id.slice(1));
+        if (btn) btn.setAttribute("aria-current", id === tela ? "page" : "false");
+      });
+      renderApp();
+    }
+
+    function renderApp() {
+      const box = document.getElementById("appConteudo");
+      const topoSos = `<div class="topo"><h1 class="titulo">Bom dia, ${PILOTO.cliente}</h1><button class="sos" onclick="irTela('sos')"><i data-icone="sos"></i>SOS</button></div>`;
+
+      if (telaAtual === "inicio") {
+        box.innerHTML = `
+          ${topoSos}
+          <div class="cartao foto" style="background-image:linear-gradient(0deg,rgba(8,9,10,.86),rgba(8,9,10,.3)),url(estrada.jpg);background-color:#262b30;">
+            <div style="font-weight:500">1ª revisão</div>
+            <div class="numero-grande" style="margin-top:24px">Faltam 23 dias</div>
+            <div style="margin:4px 0 14px;color:#e8eaec">ou 1.400 km, o que vier primeiro</div>
+            <button class="botao secundario" onclick="irTela('revisoes')"><i data-icone="cal"></i>Agendar revisão</button>
+          </div>
+          <div class="cartao ambar">
+            <button class="linha" onclick="irTela('perguntar')">
+              <span class="quadro-icone ambar"><i data-icone="luz"></i></span>
+              <span class="texto-linha"><strong class="forte">Acendeu uma luz no painel?</strong><br><span class="suave pequeno">Tire foto ou pergunte agora</span></span>
+              <i data-icone="seta" class="seta"></i>
+            </button>
+          </div>
+          <div class="dupla">
+            <button class="cartao" style="padding:14px;text-align:left" onclick="irTela('revisoes')"><i data-icone="hist"></i><br><strong class="forte">Revisões</strong><br><span class="suave pequeno">${PILOTO.revisaoConfirmada ? "Confirmada" : "1ª a 3ª no radar"}</span></button>
+            <button class="cartao" style="padding:14px;text-align:left" onclick="irTela('carro')"><i data-icone="doc"></i><br><strong class="forte">LGPD & Docs</strong><br><span class="suave pequeno">${PILOTO.lgpd.aceito ? "Ativo" : "Pendente"}</span></button>
+          </div>
+        `;
+      } else if (telaAtual === "revisoes") {
+        box.innerHTML = `
+          ${topoSos}
+          <div class="cartao lista">
+            <span class="etiqueta ${PILOTO.revisaoConfirmada ? "verde" : "ambar"}">${PILOTO.revisaoConfirmada ? "Confirmada pela loja" : "Aguardando confirmação"}</span>
+            <h2 class="subtitulo">1ª a 3ª revisão</h2>
+            <div class="suave pequeno">1ª: 10.000 km · 2ª: 20.000 km · 3ª: 30.000 km</div>
+            <button class="botao" onclick="pedirRevisao()">${PILOTO.revisaoConfirmada ? "Revisão confirmada" : "Pedir horário (Terça, 9h00)"}</button>
+          </div>
+        `;
+      } else if (telaAtual === "perguntar") {
+        box.innerHTML = `
+          ${topoSos}
+          <div class="cartao">
+            <h2 class="subtitulo">Professor de Bolso (Foto + Dúvidas)</h2>
+            <input type="file" id="fotoPiloto" accept="image/*" class="campo" style="margin-top:8px" />
+            <input type="text" id="perguntaPiloto" class="campo" style="margin-top:8px" placeholder="Ex.: O que significa essa luz? Ou dúvida geral..." />
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="botao menor" id="btnEnviarIa" onclick="enviarIa()">Enviar</button>
+              <button class="botao menor secundario" onclick="cancelarIa()">Cancelar</button>
+            </div>
+            <div class="chat-lista" id="chatLista">
+              ${PILOTO.chat.map(m => `<div class="balao ${m.quem === "user" ? "pessoa" : "assistente"}">${m.texto}</div>`).join("")}
+            </div>
+          </div>
+        `;
+      } else if (telaAtual === "carro") {
+        box.innerHTML = `
+          ${topoSos}
+          <div class="cartao lista">
+            <h2 class="subtitulo">Meu carro & LGPD</h2>
+            <div class="suave pequeno">${PILOTO.veiculo}</div>
+            <div class="divisoria"></div>
+            <label class="linha"><span class="texto-linha"><strong class="forte">Avisos do carro</strong></span><input type="checkbox" class="chave" ${PILOTO.lgpd.avisos ? "checked" : ""} onchange="PILOTO.lgpd.avisos=this.checked;PILOTO.lgpd.aceito=true;"></label>
+            <label class="linha"><span class="texto-linha"><strong class="forte">Dar minha opinião</strong></span><input type="checkbox" class="chave" ${PILOTO.lgpd.opiniao ? "checked" : ""} onchange="PILOTO.lgpd.opiniao=this.checked;PILOTO
